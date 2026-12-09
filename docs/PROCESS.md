@@ -97,7 +97,7 @@ Steps:
 3. Checked the switch: `GET /health` reports `"storage":"supabase"`.
 4. Proof of persistence: `POST /api/trips` created a Jaipur trip (`201`,
    id `6d2dc8d82892`), `GET /api/trips/6d2dc8d82892` returned it, and the row is
-   visible in the Supabase table editor (screenshot above). Because the row lives in
+   visible in the Supabase table editor. Because the row lives in
    Supabase, a Render restart no longer loses saved trips.
 
 ## 7. Render
