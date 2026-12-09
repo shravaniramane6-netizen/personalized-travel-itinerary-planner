@@ -78,7 +78,29 @@ marked Reviewed or Completed, because nothing has been reviewed yet.
 
 ## 6. Supabase
 
-(to be completed)
+![Supabase project and trips table](screenshots/06-supabase-project.png)
+
+The free plan allows two active projects per owner, and both slots were already
+used, so the project could not be created at first. Pausing the unrelated project
+freed a slot and `travel-planner` was created in the owner's work org.
+
+| Setting | Value |
+|---------|-------|
+| Project | `travel-planner` (ref `ttjdrkgzaoiturfffwfv`) |
+| Table | `public.trips` - id, destination, dates, title, preferences jsonb, itinerary jsonb, share_token, timestamps |
+| Access | RLS on, no anon policy; the backend uses the service role key server-side only |
+
+Steps:
+
+1. Ran `supabase/schema.sql` in the SQL editor. It creates the table, two indexes,
+   enables row level security and adds the `updated_at` trigger.
+2. Added `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` to the Render environment and
+   redeployed.
+3. Checked the switch: `GET /health` reports `"storage":"supabase"`.
+4. Proof of persistence: `POST /api/trips` created a Jaipur trip (`201`,
+   id `6d2dc8d82892`), `GET /api/trips/6d2dc8d82892` returned it, and the row is
+   visible in the Supabase table editor (screenshot above). Because the row lives in
+   Supabase, a Render restart no longer loses saved trips.
 
 ## 7. Render
 
@@ -95,7 +117,7 @@ Configuration:
 | Build command | `pip install -r requirements.txt` |
 | Start command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
 | Instance type | Free (0.1 CPU / 512 MB) |
-| Env vars | `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash`, `PYTHON_VERSION=3.12.7` |
+| Env vars | `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash`, `PYTHON_VERSION=3.12.7`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `ALLOWED_ORIGINS` |
 
 The first build failed: Render defaulted to a Python version with no prebuilt
 wheel for `pydantic-core`, so pip tried to compile it from source and the
