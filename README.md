@@ -17,20 +17,18 @@ Built for the SmartBridge / Skill Wallet capstone on the Generative AI track.
 
 | | |
 | --- | --- |
-| App | <https://travel-planner-3tngfo8z7-avishkars-projects-057878f0.vercel.app> |
+| App | <https://travel-planner-web-opal.vercel.app> |
 | API | <https://travel-planner-api-u0ls.onrender.com> (`/health` for status) |
 | Build log | [`docs/PROCESS.md`](docs/PROCESS.md) - stage by stage, with screenshots |
 
 Both run on free tiers. The Render instance sleeps after inactivity, so the first
 request after a pause can take 30-50 seconds.
 
-**Storage today is SQLite.** Supabase is wired in (`backend/app/db.py` switches
-to it when `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` are set, and
-`supabase/schema.sql` has the tables with RLS), but the project could not be
-provisioned on the free plan: Supabase allows two active free projects per owner
-and the account already has two. Until that is resolved, saved trips live in
-SQLite on the Render instance and reset when it restarts. Everything else -
-generation, optimisation, save, share, export - runs against the live database.
+**Storage is Supabase Postgres.** The backend talks to PostgREST through
+`backend/app/db.py`, so there is no extra SDK dependency. `/health` reports
+`storage: supabase` and a saved trip survives a Render restart because the row
+lives in the Supabase table, not on the instance disk. A SQLite store sits behind
+the same interface for local runs, so the app works without any cloud setup.
 
 ## What it does
 

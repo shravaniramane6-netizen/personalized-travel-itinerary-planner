@@ -106,14 +106,17 @@ Live service: <https://travel-planner-api-u0ls.onrender.com>
 
 ```
 $ curl https://travel-planner-api-u0ls.onrender.com/health
-{"status":"ok","gemini":"configured","storage":"sqlite","model":"gemini-3.5-flash"}
+{"status":"ok","gemini":"configured","storage":"supabase","model":"gemini-3.5-flash"}
 
 $ curl -X POST .../api/trips -d '{"destination":"Jaipur, India", ...}'
 http=201  generated_by=gemini  days=3  title="Jaipur Solo Forts & Street Food Exploration"
 ```
 
-Storage is SQLite until the Supabase project is provisioned, which means saved
-trips reset when the free instance spins down. Supabase removes that limit.
+The project was first blocked by the free-plan limit of two active projects per
+owner. Pausing the other project freed a slot, `supabase/schema.sql` was run in
+the SQL editor, and the two Supabase values were added to the Render environment.
+Storage now reads `supabase` and a trip created through the API reads back from the
+table, so saved trips no longer reset when the free instance spins down.
 
 ## 8. Vercel
 
