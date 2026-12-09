@@ -136,6 +136,13 @@ deploy straight from GitHub. Render runs a long-lived Python process, which is
 what FastAPI wants; Vercel serves the static Vite build from its edge network.
 Neither needs a credit card for the free plan used here.
 
+## Documentation
+
+- `docs/PROCESS.md` - the build, stage by stage, with screenshots
+- `docs/TESTING.md` - functional test pass, case by case, with the live results
+- `docs/DB_VALIDATION.md` - what was checked directly in the database
+- `docs/CONCLUSION.md` - what was built, the choices behind it, and its limits
+
 ## Repository layout
 
 ```
