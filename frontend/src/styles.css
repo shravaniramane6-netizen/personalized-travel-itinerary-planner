@@ -145,3 +145,5 @@ button { font: inherit; cursor: pointer; }
 
 .empty { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); padding: 40px 24px; text-align: center; }
 .empty h2 { margin-bottom: 6px; }
+
+.layout-single { grid-template-columns: minmax(0, 1fr); max-width: 820px; margin: 0 auto; }

@@ -27,8 +27,8 @@ Built for the SmartBridge / Skill Wallet capstone on the Generative AI track.
   "more street food, less walking" without touching the rest of the trip.
 * **Save and manage** - every trip is stored and listed; open, edit notes or
   delete.
-* **Share and export** - mint a read-only share link, or download the plan as
-  Markdown or JSON.
+* **Share and export** - mint a read-only share link (it opens the app in a
+  read-only view), or download the plan as Markdown or JSON.
 
 The three scenarios from the brief (solo weekend, couple's personalised
 vacation, small group multi-day trip) are all reachable from the same form: the

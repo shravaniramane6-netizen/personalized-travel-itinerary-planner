@@ -40,6 +40,7 @@ export const api = {
       body: JSON.stringify({ day, instruction: instruction || null }),
     }),
   share: (id) => request(`/api/trips/${id}/share`, { method: 'POST' }),
+  readShared: (token) => request(`/api/share/${token}`),
   exportMarkdown: (id) => request(`/api/trips/${id}/export?format=markdown`),
   baseUrl: BASE,
 }

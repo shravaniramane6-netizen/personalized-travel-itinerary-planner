@@ -12,7 +12,7 @@ function download(filename, text, type = 'text/markdown') {
   URL.revokeObjectURL(url)
 }
 
-export default function ItineraryView({ trip, busy, onRegenerate, onShared }) {
+export default function ItineraryView({ trip, busy, readOnly = false, onRegenerate, onShared }) {
   const [shareLink, setShareLink] = useState('')
   const [notice, setNotice] = useState('')
 
@@ -24,7 +24,8 @@ export default function ItineraryView({ trip, busy, onRegenerate, onShared }) {
   const share = async () => {
     try {
       const result = await api.share(trip.id)
-      const link = `${api.baseUrl}/api/share/${result.share_token}`
+      // A page link rather than the raw API URL: it opens the app in read-only mode.
+      const link = `${window.location.origin}/?share=${result.share_token}`
       setShareLink(link)
       onShared?.({ ...trip, share_token: result.share_token })
       setNotice('Read-only link created. Anyone with it can open the plan.')
@@ -70,7 +71,7 @@ export default function ItineraryView({ trip, busy, onRegenerate, onShared }) {
         </div>
 
         <div className="actions">
-          <button className="ghost" onClick={share}>Create share link</button>
+          {!readOnly && <button className="ghost" onClick={share}>Create share link</button>}
           <button className="ghost" onClick={exportMarkdown}>Export markdown</button>
           <button
             className="ghost"
@@ -96,7 +97,13 @@ export default function ItineraryView({ trip, busy, onRegenerate, onShared }) {
       </div>
 
       {itinerary.days.map((day) => (
-        <DayCard key={day.day} day={day} currency={itinerary.currency} busy={busy} onRegenerate={onRegenerate} />
+        <DayCard
+          key={day.day}
+          day={day}
+          currency={itinerary.currency}
+          busy={busy || readOnly}
+          onRegenerate={onRegenerate}
+        />
       ))}
     </div>
   )

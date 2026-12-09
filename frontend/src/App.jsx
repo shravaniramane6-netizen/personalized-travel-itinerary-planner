@@ -10,6 +10,7 @@ export default function App() {
   const [trip, setTrip] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [sharedView, setSharedView] = useState(false)
 
   const refreshTrips = async () => {
     try {
@@ -20,6 +21,12 @@ export default function App() {
   }
 
   useEffect(() => {
+    // A ?share=<token> link opens the trip read-only, with no form or trip list.
+    const token = new URLSearchParams(window.location.search).get('share')
+    if (token) {
+      setSharedView(true)
+      api.readShared(token).then(setTrip).catch((err) => setError(err.message))
+    }
     api.health().then(setHealth).catch((err) => setError(err.message))
     refreshTrips()
   }, [])
@@ -100,17 +107,25 @@ export default function App() {
         </div>
       )}
 
-      <main className="layout">
-        <section className="column left">
-          <TripForm onSubmit={generate} busy={busy} />
-          <TripList trips={trips} activeId={trip?.id} onOpen={openTrip} onDelete={removeTrip} />
-        </section>
+      <main className={`layout ${sharedView ? 'layout-single' : ''}`}>
+        {!sharedView && (
+          <section className="column left">
+            <TripForm onSubmit={generate} busy={busy} />
+            <TripList trips={trips} activeId={trip?.id} onOpen={openTrip} onDelete={removeTrip} />
+          </section>
+        )}
         <section className="column right">
           {trip ? (
-            <ItineraryView trip={trip} busy={busy} onRegenerate={regenerate} onShared={setTrip} />
+            <ItineraryView
+              trip={trip}
+              busy={busy}
+              readOnly={sharedView}
+              onRegenerate={regenerate}
+              onShared={setTrip}
+            />
           ) : (
             <div className="empty">
-              <h2>No trip open</h2>
+              <h2>{sharedView ? 'Loading shared trip…' : 'No trip open'}</h2>
               <p className="muted">
                 Fill in where you want to go, your dates and budget, then generate a plan. Saved trips stay in the list
                 on the left.
