@@ -12,7 +12,7 @@ function download(filename, text, type = 'text/markdown') {
   URL.revokeObjectURL(url)
 }
 
-export default function ItineraryView({ trip, busy, readOnly = false, onRegenerate, onShared }) {
+export default function ItineraryView({ trip, busy, readOnly = false, shareToken, onRegenerate, onShared }) {
   const [shareLink, setShareLink] = useState('')
   const [notice, setNotice] = useState('')
 
@@ -35,7 +35,9 @@ export default function ItineraryView({ trip, busy, readOnly = false, onRegenera
 
   const exportMarkdown = async () => {
     try {
-      const text = await api.exportMarkdown(trip.id)
+      // A shared, signed-out view exports through the share token instead of
+      // the owner-only route.
+      const text = readOnly && shareToken ? await api.exportSharedMarkdown(shareToken) : await api.exportMarkdown(trip.id)
       download(`${trip.id}-itinerary.md`, text)
     } catch (err) {
       setNotice(err.message)

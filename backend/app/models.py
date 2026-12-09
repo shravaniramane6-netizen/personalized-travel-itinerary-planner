@@ -108,3 +108,49 @@ class RegenerateDayRequest(BaseModel):
 class UpdateTripRequest(BaseModel):
     notes: Optional[str] = None
     share_token: Optional[str] = None
+
+# --- accounts -------------------------------------------------------------
+
+
+class UserPublic(BaseModel):
+    id: str
+    name: str
+    email: str
+    created_at: str
+
+
+class SignupRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=80)
+    email: str = Field(..., min_length=3, max_length=254)
+    password: str = Field(..., min_length=8, max_length=128)
+
+    @field_validator("name")
+    @classmethod
+    def _name_not_blank(cls, v: str) -> str:
+        name = v.strip()
+        if not name:
+            raise ValueError("name is required")
+        return name
+
+    @field_validator("email")
+    @classmethod
+    def _valid_email(cls, v: str) -> str:
+        email = v.strip().lower()
+        if "@" not in email or "." not in email.split("@")[-1] or email.startswith("@") or email.endswith("@"):
+            raise ValueError("enter a valid email address")
+        return email
+
+
+class LoginRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=254)
+    password: str = Field(..., min_length=1, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def _normalise(cls, v: str) -> str:
+        return v.strip().lower()
+
+
+class AuthResponse(BaseModel):
+    token: str
+    user: UserPublic

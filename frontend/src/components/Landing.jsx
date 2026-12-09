@@ -32,7 +32,7 @@ const DESTINATIONS = [
   { key: 'manali', name: 'Manali', line: 'Mountain air, trails and long views' },
 ]
 
-export default function Landing({ onPlan }) {
+export default function Landing({ onPlan, user, onSignIn, onSignOut }) {
   return (
     <>
       <header className="nav">
@@ -49,9 +49,30 @@ export default function Landing({ onPlan }) {
             <a href="#features">Features</a>
             <a href="#places">Destinations</a>
           </nav>
-          <button className="btn btn-primary btn-sm nav-cta" onClick={() => onPlan()}>
-            Plan a trip
-          </button>
+          <div className="nav-account">
+            {user ? (
+              <>
+                <span className="who" title={user.email}>
+                  {user.name}
+                </span>
+                <button className="btn btn-primary btn-sm nav-cta" onClick={() => onPlan()}>
+                  My trips
+                </button>
+                <button className="btn btn-quiet btn-sm" onClick={onSignOut}>
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <button className="btn btn-ghost btn-sm" onClick={onSignIn}>
+                  Log in
+                </button>
+                <button className="btn btn-primary btn-sm nav-cta" onClick={() => onPlan()}>
+                  Plan a trip
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </header>
 
@@ -81,7 +102,7 @@ export default function Landing({ onPlan }) {
                 <i className="dot" /> Powered by Gemini
               </span>
               <span>
-                <i className="dot" /> No sign-up
+                <i className="dot" /> Private to your account
               </span>
               <span>
                 <i className="dot" /> Free to use

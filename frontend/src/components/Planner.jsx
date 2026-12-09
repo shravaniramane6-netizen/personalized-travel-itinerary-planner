@@ -6,12 +6,14 @@ import { BrandMark } from './Art.jsx'
 
 export default function Planner({
   health,
+  user,
   trips,
   trip,
   busy,
   error,
   seed,
   onHome,
+  onSignOut,
   onGenerate,
   onOpen,
   onDelete,
@@ -32,6 +34,16 @@ export default function Planner({
           <button className="btn btn-ghost btn-sm" onClick={onHome} style={{ marginLeft: 'auto' }}>
             Back to home
           </button>
+          {user && (
+            <div className="account">
+              <span className="who" title={user.email}>
+                {user.name}
+              </span>
+              <button className="btn btn-quiet btn-sm" onClick={onSignOut}>
+                Log out
+              </button>
+            </div>
+          )}
           {health && (
             <div className="status">
               <span>
