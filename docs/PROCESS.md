@@ -174,3 +174,24 @@ areas and a budget bar (5,700 INR of a 30,000 INR budget).
 
 `docs/screenshots/09-live-app.png` is that result, including the "Gemini:
 configured" badge and the per-day cost and travel-time chips.
+
+## 11. Scenario checks on the clean link
+
+All calls below ran against the live API behind
+<https://travel-planner-web-opal.vercel.app>, with `Origin` set to that clean
+domain so CORS was exercised at the same time.
+
+| Scenario | Request | Result |
+|----------|---------|--------|
+| Solo | Udaipur, 3 days, INR 30,000, 1 traveller | `201`, trip `753b9011597b`, 3 day plans |
+| Couple + regenerate day | Goa, 4 days, INR 80,000, 2 travellers | `201`, trip `434c46eb19d5`, 4 day plans; `POST /regenerate-day` for day 2 with "more outdoor activities, less shopping" returned the same trip with day 2 rebuilt |
+| Group | Manali, 4 days, INR 120,000, 4 travellers | `201`, trip `03cdacb5ac21`, 4 day plans |
+
+Share and export were checked on the group trip: `POST /api/trips/03cdacb5ac21/share`
+returned token `XBkdpb3ED_21CS8S` (`/api/share/XBkdpb3ED_21CS8S`), and
+`GET /api/trips/03cdacb5ac21/export?format=markdown` returned `200` with 2,232
+bytes of Markdown.
+
+The solo flow was also driven through the browser UI on the clean domain earlier
+(screenshot `09-live-app.png`). The couple and group runs above are API-level
+checks, not UI screenshots.
