@@ -14,7 +14,7 @@ services:
       - key: PYTHON_VERSION
         value: "3.11.9"
       - key: GEMINI_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash
       # Set these in the Render dashboard; never commit real values.
       - key: GEMINI_API_KEY
         sync: false

@@ -58,7 +58,7 @@ interface so anyone can clone the repo and run it with no cloud account at all.
 **Gemini through the REST API, not an SDK.** One HTTPS call, no version churn, no
 extra wheel on the server. `generationConfig.responseMimeType` is set to JSON so
 the reply parses cleanly, and `_extract_json` still handles a stray code fence.
-The model is configurable (`GEMINI_MODEL`, default `gemini-2.5-flash`), so
+The model is configurable (`GEMINI_MODEL`, default `gemini-3.5-flash`), so
 swapping to a cheaper or newer model is an environment variable, not a code
 change.
 
@@ -128,7 +128,7 @@ cd backend && pytest
 | Variable | Where | Required | Purpose |
 | --- | --- | --- | --- |
 | `GEMINI_API_KEY` | backend | no | Enables real generation. Without it the API runs in sample mode. |
-| `GEMINI_MODEL` | backend | no | Defaults to `gemini-2.5-flash`. |
+| `GEMINI_MODEL` | backend | no | Defaults to `gemini-3.5-flash`. |
 | `SUPABASE_URL` | backend | no | Project URL. Without it, SQLite is used. |
 | `SUPABASE_SERVICE_KEY` | backend | no | Service role key; server side only, never in the frontend. |
 | `ALLOWED_ORIGINS` | backend | no | Comma-separated CORS origins. |

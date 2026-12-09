@@ -24,7 +24,7 @@ def _split(value: str) -> list[str]:
 @dataclass(frozen=True)
 class Settings:
     gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", "").strip())
-    gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip())
+    gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-3.5-flash").strip())
     supabase_url: str = field(default_factory=lambda: os.getenv("SUPABASE_URL", "").strip().rstrip("/"))
     supabase_service_key: str = field(default_factory=lambda: os.getenv("SUPABASE_SERVICE_KEY", "").strip())
     supabase_prefix: str = field(default_factory=lambda: os.getenv("SUPABASE_TABLE_PREFIX", "").strip())
