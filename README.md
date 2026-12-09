@@ -12,6 +12,7 @@ Built for the SmartBridge / Skill Wallet capstone on the Generative AI track.
 | Backend | FastAPI (Render) |
 | Database | Supabase Postgres, with a SQLite fallback |
 | Model | Google Gemini via the Generative Language API |
+| Accounts | Email + password, PBKDF2 hashes, signed session tokens |
 
 ## Live deployment
 
@@ -44,6 +45,8 @@ Both screens are responsive down to a 390px phone width:
 
 ![Mobile widths](docs/screenshots/13-mobile.png)
 
+![Mobile with accounts](docs/screenshots/17-auth-mobile.png)
+
 All illustrations (hero scene, destination tiles, icons, favicon) are SVGs drawn
 for this project, so there are no stock photos and no image licences to clear.
 
@@ -68,6 +71,31 @@ The three scenarios from the brief (solo weekend, couple's personalised
 vacation, small group multi-day trip) are all reachable from the same form: the
 trip type and traveller count change how the prompt is built and how the
 recommender scores destinations.
+
+## Accounts and privacy
+
+Every trip belongs to the account that created it. Sign up with a name, email
+and password: no email confirmation step, no third-party login.
+
+![Sign up](docs/screenshots/14-auth.png)
+
+- Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes (200k rounds). The
+  plain password never reaches the database and is never returned by the API.
+- The session token is signed with a server secret (`AUTH_SECRET`, or a value
+  derived from the service key when that is unset) and carries the user id plus
+  an expiry. The browser keeps it in local storage.
+- Every trip route needs that token and is filtered by the owning user id.
+  Asking for another account's trip returns 404, so the API does not even
+  confirm the id exists.
+- Share links stay public and read-only: `/?share=<token>` works for someone
+  who is not signed in, including the Markdown export.
+
+![The signed-in planner](docs/screenshots/15-planner-signed-in.png)
+
+Two accounts, same database: the second one sees only its own (empty) list
+while the first account's trip is still there.
+
+![Per-user isolation](docs/screenshots/16-user-isolation.png)
 
 ## Stack, and why each piece
 
@@ -166,6 +194,7 @@ cd backend && pytest
 | `SUPABASE_URL` | backend | no | Project URL. Without it, SQLite is used. |
 | `SUPABASE_SERVICE_KEY` | backend | no | Service role key; server side only, never in the frontend. |
 | `ALLOWED_ORIGINS` | backend | no | Comma-separated CORS origins. |
+| `AUTH_SECRET` | backend | no | Signing key for session tokens. If unset, a key is derived from `SUPABASE_SERVICE_KEY`. |
 | `DATABASE_PATH` | backend | no | SQLite file path for local runs. |
 | `VITE_API_BASE` | frontend | yes | Public URL of the backend. |
 
@@ -190,12 +219,20 @@ add `VITE_API_BASE` pointing at the Render URL, deploy.
 ## API
 
 `GET /health` - mode and storage in use
+`POST /api/auth/signup` - `{"name": "Riya", "email": "riya@example.com", "password": "..."}`
+`POST /api/auth/login` - `{"email": "...", "password": "..."}` returns `{token, user}`
+`GET /api/auth/me` - the signed-in account
 `GET /api/destinations/suggest?interests=food&interests=temples&budget_total=60000&days=3`
-`POST /api/trips` - generate and save
+`POST /api/trips` - generate and save (signed in)
 `GET /api/trips` · `GET /api/trips/{id}` · `PATCH /api/trips/{id}` · `DELETE /api/trips/{id}`
 `POST /api/trips/{id}/regenerate-day` - `{"day": 2, "instruction": "more street food"}`
 `POST /api/trips/{id}/share` · `GET /api/share/{token}`
 `GET /api/trips/{id}/export?format=markdown|json`
+`GET /api/share/{token}/export?format=markdown|json` - export through a share link
+
+Everything under `/api/trips` needs `Authorization: Bearer <token>` and only
+touches the signed-in user's own trips. The two `/api/share/*` routes are the
+only public read paths.
 
 Interactive docs: `/docs` on the backend.
 

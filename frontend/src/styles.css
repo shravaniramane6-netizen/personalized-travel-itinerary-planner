@@ -345,6 +345,11 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 
 @media (max-width: 760px) {
   .nav-account .who { display: none; }
+  .plan-head-in { gap: 10px; padding: 10px 14px; }
+  .plan-head .btn-ghost { padding: 7px 10px; font-size: 13px; }
+  .plan-head .account { padding-left: 8px; }
+  .brand-text b { font-size: 13px; }
+  .nav-in { gap: 12px; padding: 12px 16px; }
   .account .who { display: none; }
   .auth-wrap { padding: 24px 16px 60px; }
   .auth-card { padding: 24px 20px 20px; border-radius: 18px; }

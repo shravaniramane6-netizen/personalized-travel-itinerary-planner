@@ -234,3 +234,70 @@ form submit and nothing happened when the button was pressed. The step is now
 `any`. Submitting, the busy state and the error banner were all re-tested after
 the fix.
 
+## 13. Accounts and per-user data
+
+The app was single-user until now: anyone who opened it saw every saved trip.
+This stage adds a simple email + password account system and scopes all data to
+the signed-in user.
+
+![Sign up](screenshots/14-auth.png)
+
+**Backend**
+- `app/auth.py` holds the two primitives: a salted PBKDF2-HMAC-SHA256 password
+  hash (200k rounds) and an HMAC-signed session token carrying the user id and a
+  seven-day expiry. Both are standard library, so the free Render instance keeps
+  installing with no native build.
+- `POST /api/auth/signup`, `POST /api/auth/login` and `GET /api/auth/me` are the
+  three account routes. Signup rejects a duplicate email with 409; login answers
+  "email or password is incorrect" for both a wrong password and an unknown
+  address, so the endpoint does not reveal which emails exist.
+- Every trip route now depends on the signed-in user. Reads, edits, day
+  regeneration, deletion and export are filtered by `user_id`, and a trip that
+  belongs to someone else answers 404 rather than 403, so ids are not confirmed.
+- `GET /api/share/{token}` and the new `GET /api/share/{token}/export` stay
+  public, so an existing share link keeps working for a signed-out reader.
+
+**Database**
+- New `public.users` table (id, name, email unique, password_hash, created_at).
+- `public.trips` gains `user_id` referencing `users(id)` with cascade delete,
+  plus an index on (user_id, created_at).
+- Row Level Security stays on for both tables with no policies: only the service
+  role key the server holds can read or write. The API is the only door.
+- Migration in `supabase/migrate_users.sql`; the trips created before accounts
+  existed had no owner and were deleted rather than left orphaned.
+
+**Frontend**
+- New `Auth.jsx` screen with Sign up / Log in tabs, inline validation and the
+  server's error shown in place. `api.js` now attaches the bearer token and
+  clears the session on any 401.
+- The landing page nav shows Log in / Plan a trip when signed out, and the
+  account name plus Log out when signed in. The planner header carries the name
+  and Log out next to the API status.
+- Signed out, "Plan a trip" opens the account screen; the planner itself is not
+  reachable without a session.
+
+**Verification with two accounts**
+
+Two test accounts were created on the live deployment (Riya and Kabir). Riya
+generated a three-day Udaipur plan; Kabir signed in afterwards and saw an empty
+saved-trips list.
+
+![Second account, empty list](screenshots/16-user-isolation.png)
+
+API-level checks against the live backend, in the same order:
+
+| Check | Result |
+| --- | --- |
+| `GET /api/trips` with no token | 401 |
+| Signup with an existing email | 409 |
+| Login with a wrong password | 401 |
+| Riya's trip list | her Udaipur trip |
+| Kabir's trip list | empty |
+| Kabir reads / deletes / regenerates Riya's trip | 404 / 404 / 404 |
+| Riya's trip after those attempts | still there (200) |
+| Share link read and Markdown export, signed out | 200 and 200 |
+
+![Mobile widths with accounts](screenshots/17-auth-mobile.png)
+
+The mobile header was adjusted in the same pass: at 390px the account row no
+longer pushes "Log out" off the screen.
