@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { api } from '../api.js'
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -9,8 +9,13 @@ const plusDays = (iso, days) => {
 }
 
 const INTERESTS = ['food', 'temples', 'history', 'hiking', 'beaches', 'museums', 'nightlife', 'shopping', 'photography']
+const SCOPES = [
+  ['solo', 'Solo'],
+  ['couple', 'Couple'],
+  ['group', 'Group'],
+]
 
-export default function TripForm({ onSubmit, busy }) {
+export default function TripForm({ onSubmit, busy, seed }) {
   const [destination, setDestination] = useState('')
   const [startDate, setStartDate] = useState(today())
   const [endDate, setEndDate] = useState(plusDays(today(), 2))
@@ -25,6 +30,14 @@ export default function TripForm({ onSubmit, busy }) {
   const [suggestions, setSuggestions] = useState([])
   const [suggesting, setSuggesting] = useState(false)
 
+  // Coming from a destination card on the landing page fills the destination in.
+  useEffect(() => {
+    if (seed?.destination) {
+      setDestination(seed.destination)
+      setSuggestions([])
+    }
+  }, [seed])
+
   const days = Math.max(Math.round((new Date(endDate) - new Date(startDate)) / 86400000) + 1, 1)
 
   const toggleInterest = (interest) =>
@@ -36,7 +49,6 @@ export default function TripForm({ onSubmit, busy }) {
     setSuggesting(true)
     try {
       const list = await api.suggest({ interests, budget, days, travelers })
-      // Do not suggest the place the traveller already typed.
       setSuggestions(list.filter((item) => item.name.toLowerCase() !== destination.trim().toLowerCase()))
     } catch (err) {
       setSuggestions([])
@@ -63,11 +75,12 @@ export default function TripForm({ onSubmit, busy }) {
   }
 
   return (
-    <form className="card form" onSubmit={submit}>
+    <form className="panel form" onSubmit={submit}>
       <h2>Plan a trip</h2>
+      <p className="panel-sub">Four fields and you are done. Everything else has a sensible default.</p>
 
-      <label>
-        Destination
+      <label className="field">
+        <span className="lbl">Destination</span>
         <input
           required
           minLength={2}
@@ -77,24 +90,24 @@ export default function TripForm({ onSubmit, busy }) {
         />
       </label>
 
-      <div className="row">
-        <label>
-          Start
+      <div className="grid-2">
+        <label className="field">
+          <span className="lbl">Start</span>
           <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
         </label>
-        <label>
-          End
+        <label className="field">
+          <span className="lbl">End</span>
           <input type="date" min={startDate} value={endDate} onChange={(event) => setEndDate(event.target.value)} />
         </label>
       </div>
 
-      <div className="row">
-        <label>
-          Budget (total)
-          <input type="number" min="1" step="500" value={budget} onChange={(event) => setBudget(event.target.value)} />
+      <div className="grid-2">
+        <label className="field">
+          <span className="lbl">Budget, total</span>
+          <input type="number" min="1" step="any" value={budget} onChange={(event) => setBudget(event.target.value)} />
         </label>
-        <label>
-          Currency
+        <label className="field">
+          <span className="lbl">Currency</span>
           <select value={currency} onChange={(event) => setCurrency(event.target.value)}>
             {['INR', 'USD', 'EUR', 'GBP', 'JPY'].map((code) => (
               <option key={code} value={code}>{code}</option>
@@ -103,9 +116,30 @@ export default function TripForm({ onSubmit, busy }) {
         </label>
       </div>
 
-      <div className="row">
-        <label>
-          Travellers
+      <label className="field">
+        <span className="lbl">Who is going</span>
+        <div className="seg" role="group" aria-label="Trip type">
+          {SCOPES.map(([value, label]) => (
+            <button
+              type="button"
+              key={value}
+              className={scope === value ? 'on' : ''}
+              onClick={() => {
+                setScope(value)
+                if (value === 'couple') setTravelers(2)
+                if (value === 'solo') setTravelers(1)
+                if (value === 'group' && Number(travelers) < 3) setTravelers(4)
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </label>
+
+      <div className="grid-2">
+        <label className="field">
+          <span className="lbl">Travellers</span>
           <input
             type="number"
             min="1"
@@ -114,53 +148,54 @@ export default function TripForm({ onSubmit, busy }) {
             onChange={(event) => setTravelers(event.target.value)}
           />
         </label>
-        <label>
-          Trip type
-          <select value={scope} onChange={(event) => setScope(event.target.value)}>
-            <option value="solo">Solo</option>
-            <option value="couple">Couple</option>
-            <option value="group">Group</option>
-          </select>
-        </label>
-      </div>
-
-      <div className="row">
-        <label>
-          Pace
+        <label className="field">
+          <span className="lbl">Pace</span>
           <select value={pace} onChange={(event) => setPace(event.target.value)}>
             <option value="relaxed">Relaxed</option>
             <option value="balanced">Balanced</option>
             <option value="packed">Packed</option>
           </select>
         </label>
-        <label>
-          Budget band
-          <select value={budgetBand} onChange={(event) => setBudgetBand(event.target.value)}>
-            <option value="budget">Budget</option>
-            <option value="mid">Mid</option>
-            <option value="premium">Premium</option>
-          </select>
-        </label>
       </div>
 
-      <fieldset>
-        <legend>Interests</legend>
+      <label className="field">
+        <span className="lbl">Budget band</span>
+        <div className="seg" role="group" aria-label="Budget band">
+          {[
+            ['budget', 'Budget'],
+            ['mid', 'Mid'],
+            ['premium', 'Premium'],
+          ].map(([value, label]) => (
+            <button
+              type="button"
+              key={value}
+              className={budgetBand === value ? 'on' : ''}
+              onClick={() => setBudgetBand(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </label>
+
+      <div className="field">
+        <span className="lbl">Interests</span>
         <div className="chips">
           {INTERESTS.map((interest) => (
             <button
               type="button"
               key={interest}
-              className={`chip ${interests.includes(interest) ? 'chip-on' : ''}`}
+              className={`chip ${interests.includes(interest) ? 'on' : ''}`}
               onClick={() => toggleInterest(interest)}
             >
               {interest}
             </button>
           ))}
         </div>
-      </fieldset>
+      </div>
 
-      <label>
-        Anything else? (optional)
+      <label className="field">
+        <span className="lbl">Anything else? Optional</span>
         <textarea
           rows={2}
           maxLength={500}
@@ -170,12 +205,12 @@ export default function TripForm({ onSubmit, busy }) {
         />
       </label>
 
-      <div className="actions">
-        <button className="primary" type="submit" disabled={busy || destination.trim().length < 2}>
-          {busy ? 'Working…' : `Generate ${days}-day plan`}
+      <div className="form-actions">
+        <button className="btn btn-primary" type="submit" disabled={busy || destination.trim().length < 2}>
+          {busy ? 'Building your days…' : `Generate ${days}-day plan`}
         </button>
-        <button type="button" className="ghost" onClick={suggest} disabled={suggesting}>
-          {suggesting ? 'Thinking…' : 'Suggest destinations'}
+        <button type="button" className="btn btn-ghost" onClick={suggest} disabled={suggesting}>
+          {suggesting ? 'Thinking…' : 'Not sure where? Suggest a place'}
         </button>
       </div>
 

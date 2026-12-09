@@ -30,6 +30,23 @@ request after a pause can take 30-50 seconds.
 lives in the Supabase table, not on the instance disk. A SQLite store sits behind
 the same interface for local runs, so the app works without any cloud setup.
 
+## Screens
+
+The app opens on a landing page and the planner lives at `/#/plan`.
+
+![Landing page](docs/screenshots/11-landing.png)
+
+![Planner with a generated plan](docs/screenshots/09-live-app.png)
+
+![Shared read-only plan](docs/screenshots/10-shared-view.png)
+
+Both screens are responsive down to a 390px phone width:
+
+![Mobile widths](docs/screenshots/13-mobile.png)
+
+All illustrations (hero scene, destination tiles, icons, favicon) are SVGs drawn
+for this project, so there are no stock photos and no image licences to clear.
+
 ## What it does
 
 * **Preference capture** - destination, dates, total budget, currency, travellers,

@@ -24,11 +24,10 @@ export default function ItineraryView({ trip, busy, readOnly = false, onRegenera
   const share = async () => {
     try {
       const result = await api.share(trip.id)
-      // A page link rather than the raw API URL: it opens the app in read-only mode.
       const link = `${window.location.origin}/?share=${result.share_token}`
       setShareLink(link)
       onShared?.({ ...trip, share_token: result.share_token })
-      setNotice('Read-only link created. Anyone with it can open the plan.')
+      setNotice('Read-only link created. Anyone with it can open this plan.')
     } catch (err) {
       setNotice(err.message)
     }
@@ -45,36 +44,54 @@ export default function ItineraryView({ trip, busy, readOnly = false, onRegenera
 
   return (
     <div className="itinerary">
-      <div className="card">
-        <div className="itinerary-head">
+      <section className="itin-summary">
+        <div className="itin-top">
           <div>
             <h2>{itinerary.title}</h2>
-            <p className="muted">
-              {preferences.destination} · {preferences.start_date} to {preferences.end_date} ·{' '}
-              {preferences.travelers} traveller{preferences.travelers > 1 ? 's' : ''} · {preferences.pace} pace
-            </p>
-            <p>{itinerary.summary}</p>
+            <div className="meta-chips">
+              <span className="meta gemini">
+                {itinerary.generated_by === 'gemini' ? 'Gemini plan' : 'Sample data'}
+              </span>
+              <span className="meta">{preferences.destination}</span>
+              <span className="meta">
+                {preferences.start_date} to {preferences.end_date}
+              </span>
+              <span className="meta">
+                {preferences.travelers} traveller{preferences.travelers > 1 ? 's' : ''}
+              </span>
+              <span className="meta">{preferences.pace} pace</span>
+              <span className="meta">{itinerary.days.length} days</span>
+            </div>
           </div>
-          <span className={`badge ${itinerary.generated_by === 'gemini' ? 'badge-ok' : 'badge-warn'}`}>
-            {itinerary.generated_by === 'gemini' ? 'Gemini' : 'Sample data'}
-          </span>
         </div>
+
+        <p className="summary-text">{itinerary.summary}</p>
 
         <div className="budget">
           <div className="budget-row">
-            <strong>{Math.round(spent)} {itinerary.currency}</strong>
-            <span className="muted small">of {Math.round(budget)} {itinerary.currency} budget</span>
+            <strong>
+              {Math.round(spent)} {itinerary.currency}
+            </strong>
+            <span className="muted small">
+              of {Math.round(budget)} {itinerary.currency} budget · {used}% used
+            </span>
           </div>
-          <div className="bar">
-            <div className={`bar-fill ${used > 95 ? 'bar-over' : ''}`} style={{ width: `${used}%` }} />
+          <div className={`meter ${used > 95 ? 'over' : ''}`}>
+            <i style={{ width: `${used}%` }} />
           </div>
         </div>
 
-        <div className="actions">
-          {!readOnly && <button className="ghost" onClick={share}>Create share link</button>}
-          <button className="ghost" onClick={exportMarkdown}>Export markdown</button>
+        <div className="itin-actions">
+          {!readOnly && (
+            <button className="btn btn-primary btn-sm" onClick={share}>
+              Create share link
+            </button>
+          )}
+          <button className="btn btn-ghost btn-sm" onClick={exportMarkdown}>
+            Export markdown
+          </button>
           <button
-            className="ghost"
+            className="btn btn-ghost btn-sm"
             onClick={() => download(`${trip.id}-itinerary.json`, JSON.stringify(itinerary, null, 2), 'application/json')}
           >
             Export JSON
@@ -94,7 +111,7 @@ export default function ItineraryView({ trip, busy, readOnly = false, onRegenera
             ))}
           </ul>
         )}
-      </div>
+      </section>
 
       {itinerary.days.map((day) => (
         <DayCard

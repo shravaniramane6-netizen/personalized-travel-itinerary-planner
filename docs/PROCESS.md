@@ -193,3 +193,44 @@ bytes of Markdown.
 The solo flow was also driven through the browser UI on the clean domain earlier
 (screenshot `09-live-app.png`). The couple and group runs above are API-level
 checks, not UI screenshots.
+
+## 12. Landing page and UI redesign
+
+The app used to open straight into the planner form. It now opens on a landing
+page and the planner was rebuilt around the same API.
+
+![Landing page](screenshots/11-landing.png)
+
+- **Landing page**: hero with the promise and a CTA, "how it works" in three
+  steps, six feature cards, four destination shortcuts that prefill the planner,
+  a closing CTA band and a footer.
+- **Planner**: two columns on desktop (form and saved trips on the left, the plan
+  on the right), a segmented control for trip type and budget band, chips for
+  interests, and a summary card with the budget meter above the day cards.
+- **Day cards**: time gutter, kind tags (attraction, food, transport, rest),
+  cost and travel minutes, and an inline "rewrite this day" control.
+- **Share view**: the same summary and day cards, read-only, with the export
+  buttons only.
+
+![Destination cards](screenshots/12-destinations.png)
+
+![Planner](screenshots/09-live-app.png)
+
+![Shared read-only view](screenshots/10-shared-view.png)
+
+**Mobile.** Verified at 390px wide for both the landing page and the planner.
+The layout collapses to one column, the nav links fold away, and the day cards
+keep the time gutter.
+
+![Mobile widths](screenshots/13-mobile.png)
+
+**Imagery.** Every illustration on the page (hero scene, four destination tiles,
+icons, favicon) is an SVG drawn for this project. No stock photos and nothing
+copied from the Pinterest references, so there is no licensing to clear.
+
+**Bug found while testing the redesign.** The budget field had `min="1"` and
+`step="500"`, which makes 60000 an invalid value, so the browser blocked the
+form submit and nothing happened when the button was pressed. The step is now
+`any`. Submitting, the busy state and the error banner were all re-tested after
+the fix.
+

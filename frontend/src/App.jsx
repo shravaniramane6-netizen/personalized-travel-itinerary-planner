@@ -1,35 +1,59 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { api } from './api.js'
-import TripForm from './components/TripForm.jsx'
+import Landing from './components/Landing.jsx'
+import Planner from './components/Planner.jsx'
 import ItineraryView from './components/ItineraryView.jsx'
-import TripList from './components/TripList.jsx'
+import { BrandMark } from './components/Art.jsx'
+
+const readRoute = () => {
+  const params = new URLSearchParams(window.location.search)
+  if (params.get('share')) return { view: 'share', token: params.get('share') }
+  const hash = window.location.hash.replace(/^#\/?/, '')
+  return { view: hash === 'plan' ? 'planner' : 'landing', token: null }
+}
 
 export default function App() {
+  const [route, setRoute] = useState(readRoute)
+  const [seed, setSeed] = useState(null)
   const [health, setHealth] = useState(null)
   const [trips, setTrips] = useState([])
   const [trip, setTrip] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [sharedView, setSharedView] = useState(false)
 
-  const refreshTrips = async () => {
+  const refreshTrips = useCallback(async () => {
     try {
       setTrips(await api.listTrips())
     } catch (err) {
       setError(err.message)
     }
-  }
+  }, [])
 
   useEffect(() => {
-    // A ?share=<token> link opens the trip read-only, with no form or trip list.
-    const token = new URLSearchParams(window.location.search).get('share')
-    if (token) {
-      setSharedView(true)
-      api.readShared(token).then(setTrip).catch((err) => setError(err.message))
-    }
+    const onRouteChange = () => setRoute(readRoute())
+    window.addEventListener('hashchange', onRouteChange)
     api.health().then(setHealth).catch((err) => setError(err.message))
-    refreshTrips()
+    if (route.view === 'share') {
+      api.readShared(route.token).then(setTrip).catch((err) => setError(err.message))
+    } else {
+      refreshTrips()
+    }
+    return () => window.removeEventListener('hashchange', onRouteChange)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const openPlanner = (destination) => {
+    setSeed(destination ? { destination, at: Date.now() } : null)
+    window.location.hash = '#/plan'
+    setRoute({ view: 'planner', token: null })
+    window.scrollTo({ top: 0 })
+  }
+
+  const goHome = () => {
+    window.location.hash = ''
+    setRoute({ view: 'landing', token: null })
+    window.scrollTo({ top: 0 })
+  }
 
   const generate = async (prefs) => {
     setBusy(true)
@@ -80,60 +104,64 @@ export default function App() {
     }
   }
 
-  return (
-    <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <span className="brand-mark">TP</span>
-          <div>
-            <h1>Travel Itinerary Planner</h1>
-            <p className="muted small">AI-built day plans, budget-aware, route-optimised</p>
-          </div>
-        </div>
-        {health && (
-          <div className="badges">
-            <span className={`badge ${health.gemini === 'configured' ? 'badge-ok' : 'badge-warn'}`}>
-              Gemini: {health.gemini}
+  if (route.view === 'share') {
+    return (
+      <div className="share-page">
+        <header className="plan-head">
+          <div className="plan-head-in">
+            <span className="brand">
+              <BrandMark />
+              <span className="brand-text">
+                <b>Travel Itinerary Planner</b>
+                <span>Shared, read-only plan</span>
+              </span>
             </span>
-            <span className="badge">Storage: {health.storage}</span>
+            <div className="status">
+              <span>
+                <i /> Read only
+              </span>
+            </div>
+          </div>
+        </header>
+        {error && (
+          <div className="alert" role="alert">
+            {error}
+            <button className="btn-quiet" onClick={() => setError('')}>
+              dismiss
+            </button>
           </div>
         )}
-      </header>
+        <main className="planner planner-single">
+          <div className="col-main">
+            {trip ? (
+              <ItineraryView trip={trip} busy={false} readOnly onRegenerate={() => {}} onShared={setTrip} />
+            ) : (
+              !error && <div className="skeleton" style={{ height: 260 }} />
+            )}
+          </div>
+        </main>
+      </div>
+    )
+  }
 
-      {error && (
-        <div className="alert" role="alert">
-          {error}
-          <button className="link" onClick={() => setError('')}>dismiss</button>
-        </div>
-      )}
+  if (route.view === 'landing') {
+    return <Landing onPlan={openPlanner} />
+  }
 
-      <main className={`layout ${sharedView ? 'layout-single' : ''}`}>
-        {!sharedView && (
-          <section className="column left">
-            <TripForm onSubmit={generate} busy={busy} />
-            <TripList trips={trips} activeId={trip?.id} onOpen={openTrip} onDelete={removeTrip} />
-          </section>
-        )}
-        <section className="column right">
-          {trip ? (
-            <ItineraryView
-              trip={trip}
-              busy={busy}
-              readOnly={sharedView}
-              onRegenerate={regenerate}
-              onShared={setTrip}
-            />
-          ) : (
-            <div className="empty">
-              <h2>{sharedView ? 'Loading shared trip…' : 'No trip open'}</h2>
-              <p className="muted">
-                Fill in where you want to go, your dates and budget, then generate a plan. Saved trips stay in the list
-                on the left.
-              </p>
-            </div>
-          )}
-        </section>
-      </main>
-    </div>
+  return (
+    <Planner
+      health={health}
+      trips={trips}
+      trip={trip}
+      busy={busy}
+      error={error}
+      seed={seed}
+      onHome={goHome}
+      onGenerate={generate}
+      onOpen={openTrip}
+      onDelete={removeTrip}
+      onRegenerate={regenerate}
+      onDismissError={() => setError('')}
+    />
   )
 }
