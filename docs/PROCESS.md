@@ -18,7 +18,7 @@ written into the repo, a document, or a chat message.
 | 3 | Real end-to-end run against Gemini | section 3 below |
 | 4 | Gemini API key created under the project owner's Google account | `02-gemini-api-key-masked.png` |
 | 5 | Kanban board moved to reflect real progress | `05-kanban-in-progress.png` |
-| 6 | Supabase project + schema | `06-supabase-project.png` |
+| 6 | Supabase project + schema | (screenshot removed on request) |
 | 7 | Backend deployed to Render | `07-render-deploy.png` |
 | 8 | Frontend deployed to Vercel | `08-vercel-deploy.png` |
 | 9 | Live app smoke test | `09-live-app.png` |
@@ -77,8 +77,6 @@ underlying work was really finished, and only to **In Progress**: nothing was
 marked Reviewed or Completed, because nothing has been reviewed yet.
 
 ## 6. Supabase
-
-![Supabase project and trips table](screenshots/06-supabase-project.png)
 
 The free plan allows two active projects per owner, and both slots were already
 used, so the project could not be created at first. Pausing the unrelated project
