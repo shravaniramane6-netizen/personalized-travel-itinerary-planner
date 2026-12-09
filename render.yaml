@@ -1,0 +1,26 @@
+# Render blueprint for the FastAPI backend.
+# Free plan: the service sleeps after inactivity, so the first request after a
+# pause can take ~30s. That is expected on the free tier.
+services:
+  - type: web
+    name: travel-planner-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      # Set these in the Render dashboard; never commit real values.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
