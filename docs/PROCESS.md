@@ -1,0 +1,124 @@
+# Development process log
+
+A real, ordered record of how this project was built, with the evidence for each
+stage. Every screenshot here is a live capture from the actual session, taken at
+the moment the work happened.
+
+No secret appears in this document or in any screenshot. The Gemini API key was
+created in Google AI Studio, which masks keys in its own list view (see
+`docs/screenshots/02-gemini-api-key-masked.png`); the key value itself was never
+written into the repo, a document, or a chat message.
+
+## Timeline at a glance
+
+| # | Stage | Evidence |
+|---|-------|----------|
+| 1 | Repo created, deploy key, folder structure | commit history, `README.md` |
+| 2 | Backend + frontend built, tests passing | `backend/tests/`, test run below |
+| 3 | Real end-to-end run against Gemini | section 3 below |
+| 4 | Gemini API key created under the project owner's Google account | `02-gemini-api-key-masked.png` |
+| 5 | Kanban board moved to reflect real progress | `05-kanban-in-progress.png` |
+| 6 | Supabase project + schema | `06-supabase-project.png` |
+| 7 | Backend deployed to Render | `07-render-deploy.png` |
+| 8 | Frontend deployed to Vercel | `08-vercel-deploy.png` |
+| 9 | Live app smoke test | `09-live-app.png` |
+
+## 1. Repository and environment
+
+The code lives in one repository with two deployable halves:
+
+```
+backend/    FastAPI service: validation, Gemini call, deterministic optimiser, storage
+frontend/   React + Vite single-page app
+supabase/   SQL schema and row-level security policies
+docs/       architecture notes and this log
+```
+
+Pushes were made over SSH with a repository deploy key, so no personal access
+token was ever stored on the build machine. `.env` files are git-ignored; only
+`.env.example` files are committed, and they contain key names with empty values.
+
+## 2. Build and tests
+
+The backend was written first, then the frontend against the real API contract.
+Tests cover preference validation, the optimiser's ordering and budget rules,
+the sample-mode fallback, share tokens and export:
+
+```
+$ cd backend && pytest -q
+........                                                                 [100%]
+8 passed
+```
+
+## 3. End-to-end run against the live Gemini API
+
+Before any deployment, the whole path was exercised locally with a real key:
+create a trip, generate the itinerary with Gemini, re-order and time it with the
+optimiser, save it, read it back, share it and export it.
+
+The generation call returned a valid four-day itinerary for a Goa trip on
+`gemini-3.5-flash` (the model available to new API keys today; older
+`gemini-2.5-flash` keys are rejected for new projects, which is why the default
+in `backend/app/config.py` is `gemini-3.5-flash`).
+
+## 4. Gemini API key
+
+Created in Google AI Studio under the project owner's Google account, in the
+`AILD` Cloud project, named "Travel Planner Backend", free tier, no billing
+attached. The list view masks every key; that masked view is the screenshot.
+
+The key is supplied to the backend as the `GEMINI_API_KEY` environment variable
+on Render, and locally through an untracked `.env` file.
+
+## 5. Kanban board
+
+The board started at 24 tasks, all in To-Do. Cards were moved only when the
+underlying work was really finished, and only to **In Progress**: nothing was
+marked Reviewed or Completed, because nothing has been reviewed yet.
+
+## 6. Supabase
+
+(to be completed)
+
+## 7. Render
+
+Signed in to Render with the project owner's Google account, created a **free**
+Web Service from the now-public GitHub repo. No card, no paid plan.
+
+Configuration:
+
+| Setting | Value |
+|---------|-------|
+| Repository | `https://github.com/shravaniramane6-netizen/personalized-travel-itinerary-planner` |
+| Branch | `main` |
+| Root directory | `backend` |
+| Build command | `pip install -r requirements.txt` |
+| Start command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Instance type | Free (0.1 CPU / 512 MB) |
+| Env vars | `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash`, `PYTHON_VERSION=3.12.7` |
+
+The first build failed: Render defaulted to a Python version with no prebuilt
+wheel for `pydantic-core`, so pip tried to compile it from source and the
+metadata step errored. Pinning `PYTHON_VERSION=3.12.7` in the service
+environment fixed it and the next build succeeded.
+
+Live service: <https://travel-planner-api-u0ls.onrender.com>
+
+```
+$ curl https://travel-planner-api-u0ls.onrender.com/health
+{"status":"ok","gemini":"configured","storage":"sqlite","model":"gemini-3.5-flash"}
+
+$ curl -X POST .../api/trips -d '{"destination":"Jaipur, India", ...}'
+http=201  generated_by=gemini  days=3  title="Jaipur Solo Forts & Street Food Exploration"
+```
+
+Storage is SQLite until the Supabase project is provisioned, which means saved
+trips reset when the free instance spins down. Supabase removes that limit.
+
+## 8. Vercel
+
+(to be completed)
+
+## 9. Live smoke test
+
+(to be completed)
