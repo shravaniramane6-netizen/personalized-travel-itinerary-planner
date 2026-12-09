@@ -117,8 +117,35 @@ trips reset when the free instance spins down. Supabase removes that limit.
 
 ## 8. Vercel
 
-(to be completed)
+The dashboard's "deploy from a Git URL" flow would have created a **copy** of the
+repository under the owner's personal GitHub, so it was not used: the code stays
+in the one repository. Instead the frontend was deployed from the local working
+tree with the Vercel CLI and a scoped access token, which uploads the build
+output and creates the project without touching GitHub.
+
+```
+$ cd frontend
+$ vercel deploy --prod -y --project travel-planner-web --create-if-missing \
+    --build-env VITE_API_BASE=https://travel-planner-api-u0ls.onrender.com
+```
+
+Two settings were needed after the first deploy:
+
+- **Deployment protection off.** The first deploy was behind Vercel
+  Authentication, which would have made the demo link ask visitors to sign in.
+  Disabled for this project so the site is publicly viewable.
+- **CORS.** `ALLOWED_ORIGINS` on the Render service was set to the Vercel
+  domain, so the browser app can call the API.
+
+Live app: <https://travel-planner-3tngfo8z7-avishkars-projects-057878f0.vercel.app>
 
 ## 9. Live smoke test
 
-(to be completed)
+Through the deployed frontend, with the deployed backend: entered Udaipur,
+2 days, 30,000 INR, interests temples and food, and generated a plan. The app
+called the live API, Gemini returned a two-day itinerary, the optimiser timed
+and costed it, the trip saved, and the day cards rendered with times, costs,
+areas and a budget bar (5,700 INR of a 30,000 INR budget).
+
+`docs/screenshots/09-live-app.png` is that result, including the "Gemini:
+configured" badge and the per-day cost and travel-time chips.
